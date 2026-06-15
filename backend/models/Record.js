@@ -1,5 +1,4 @@
-// backend/models/Record.js
-import mongoose from "mongoose";
+import mongoose from 'mongoose'
 
 const recordSchema = new mongoose.Schema(
   {
@@ -9,11 +8,11 @@ const recordSchema = new mongoose.Schema(
     hospitalName: { type: String, required: true },
     department: { type: String, required: true },
     description: { type: String, required: true },
-    date: { type: String, required: true }, // yyyy-mm-dd string
+    date: { type: String, required: true },
   },
   { timestamps: true }
-);
+)
 
-const Record = mongoose.model("Record", recordSchema);
+const Record = mongoose.model('Record', recordSchema)
 
-export default Record;
+export default Record

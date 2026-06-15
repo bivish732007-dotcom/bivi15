@@ -1,52 +1,57 @@
 // backend/server.js
-import express from "express";
-import mongoose from "mongoose";
-import cors from "cors";
-import path from "path";
-import { fileURLToPath } from "url";
+import express from 'express'
+import mongoose from 'mongoose'
+import cors from 'cors'
+import path from 'path'
+import { fileURLToPath } from 'url'
+import dotenv from 'dotenv'
 
 // Routes
-import authRoutes from "./routes/authRoutes.js";
-import patientRoutes from "./routes/patientRoutes.js";
-import appointmentRoutes from "./routes/appointmentRoutes.js";
-import recordRoutes from "./routes/recordRoutes.js";
-import medicineRoutes from "./routes/medicineRoutes.js";
-import labReportRoutes from "./routes/labReportRoutes.js";
+import authRoutes from './routes/authRoutes.js'
+import patientRoutes from './routes/patientRoutes.js'
+import appointmentRoutes from './routes/appointmentRoutes.js'
+import recordRoutes from './routes/recordRoutes.js'
+import medicineRoutes from './routes/medicineRoutes.js'
+import labReportRoutes from './routes/labReportRoutes.js'
 
-// __dirname setup (ES modules)
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+dotenv.config()
 
-const app = express();
+// __dirname (ES modules)
+const __filename = fileURLToPath(import.meta.url)
+const __dirname = path.dirname(__filename)
+
+const app = express()
 
 // Middlewares
-app.use(cors());
-app.use(express.json());
+app.use(cors())
+app.use(express.json())
 
-// Static folder for uploaded files (images / pdf etc)
-app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+// Static folder for uploaded files
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')))
 
 // API routes
-app.use("/api/auth", authRoutes);
-app.use("/api/patient", patientRoutes);
-app.use("/api/appointments", appointmentRoutes);
-app.use("/api/records", recordRoutes);
-app.use("/api/medicines", medicineRoutes);
-app.use("/api/labreports", labReportRoutes);
+app.use('/api/auth', authRoutes)
+app.use('/api/patient', patientRoutes)
+app.use('/api/appointments', appointmentRoutes)
+app.use('/api/records', recordRoutes)
+app.use('/api/medicines', medicineRoutes)
+app.use('/api/labreports', labReportRoutes)
 
-// MongoDB connect
+// MongoDB connect using env
+const mongoUri = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/healthsync'
+
 mongoose
-  .connect("mongodb://127.0.0.1:27017/healthsync")
-  .then(() => console.log("MongoDB connected"))
-  .catch((err) => console.error("Mongo connection error:", err));
+  .connect(mongoUri)
+  .then(() => console.log('MongoDB connected'))
+  .catch((err) => console.error('Mongo connection error:', err))
 
 // Default route
-app.get("/", (req, res) => {
-  res.send("API running");
-});
+app.get('/', (req, res) => {
+  res.send('API running')
+})
 
 // Server start
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 5000
 app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-});
+  console.log(`Server running on port ${PORT}`)
+})

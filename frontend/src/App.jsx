@@ -1,23 +1,45 @@
-import { useState } from 'react'
-import './App.css'
-import Navbar from './components/Navbar'
-import ProtectedView from './components/ProtectedView'
-import Login from './pages/Login'
-import Register from './pages/Register'
-import Dashboard from './pages/Dashboard'
+// src/App.jsx
+import { useState, useEffect } from "react";
+import "./App.css";
+import Navbar from "./components/Navbar";
+import ProtectedView from "./components/ProtectedView";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import Dashboard from "./pages/Dashboard";
 
 function App() {
-  const [user, setUser] = useState(null)
-  const [authView, setAuthView] = useState('login') // 'login' | 'register'
+  const [user, setUser] = useState(null);
+  const [authView, setAuthView] = useState("login");
+
+  // Load user from localStorage on first render
+  useEffect(() => {
+    const stored = localStorage.getItem("user");
+    if (stored) {
+      try {
+        const parsed = JSON.parse(stored);
+        setUser(parsed);
+      } catch {
+        // ignore parse error
+      }
+    }
+  }, []);
 
   const handleLogin = (userData) => {
-    setUser(userData)
-  }
+    setUser(userData);
+    setAuthView("login");
+  };
+
+  const handleRegister = (userData) => {
+    setUser(userData);
+    setAuthView("login");
+  };
 
   const handleLogout = () => {
-    setUser(null)
-    setAuthView('login')
-  }
+    localStorage.removeItem("user");
+    localStorage.removeItem("token");
+    setUser(null);
+    setAuthView("login");
+  };
 
   return (
     <div className="app-root">
@@ -25,15 +47,15 @@ function App() {
 
       {!user ? (
         <main className="app-main">
-          {authView === 'login' ? (
+          {authView === "login" ? (
             <Login
-              switchToRegister={() => setAuthView('register')}
+              switchToRegister={() => setAuthView("register")}
               onLogin={handleLogin}
             />
           ) : (
             <Register
-              switchToLogin={() => setAuthView('login')}
-              onRegister={handleLogin}
+              switchToLogin={() => setAuthView("login")}
+              onRegister={handleRegister}
             />
           )}
         </main>
@@ -44,10 +66,11 @@ function App() {
       )}
 
       <footer className="app-footer">
-        HealthSync · React Frontend with Login / Register · Ready for MERN backend.
+        HealthSync · React Frontend with Login / Register · Ready for MERN
+        backend.
       </footer>
     </div>
-  )
+  );
 }
 
-export default App
+export default App;
